@@ -10,6 +10,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/c/:path*", "destination": "/challenge.html" },
     { "source": "/((?!\\.well-known/).*)", "destination": "/index.html" }
   ]
 }

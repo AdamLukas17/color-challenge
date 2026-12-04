@@ -24,46 +24,86 @@ Files in this folder (copied into each app, tests keep the copies identical):
 
 ## Link
 
+Since 2.2 links use the compact (v2) format. The 2.1 JSON (v1) format is
+still decoded, so links sent before the update keep working, but it is no
+longer produced.
+
 ```
-https://colorsnap.app/c/<base64url(json)>.<checksum>
+https://colorsnap.app/c/<base64url(bytes)>
 ```
 
-- `json` is built by hand in this exact form (no spaces, keys in this order,
-  `n` omitted when there's no nickname):
+Example (hard, "Adam", 2 of 5 passed, `r` = 412,180,95,31,4 on 2026-11-10):
+`https://colorsnap.app/c/AgQUUmcLQXwfAQBBZGFtelfH`. With a nickname and a
+friend ID a link is about 52 characters; v1 was about 145.
 
-  ```
-  {"v":1,"d":"2026-11-10","m":"hard","n":"Adam","r":[412,180,95,31,4],"p":2}
-  ```
+### Result fields
 
-  | Key | Meaning |
-  |---|---|
-  | `v` | format version, always `1` |
-  | `d` | date of the result, `YYYY-MM-DD` (the sender's local date) |
-  | `m` | difficulty: `easy` (3 photos), `hard` (5), `pro` (1) |
-  | `n` | optional nickname (already sanitized and filtered, so it never needs JSON escaping) |
-  | `r` | match per photo in tenths of a percent, integers 0..1000 (41.2% is `412`), in photo order |
-  | `p` | number of photos that passed |
+| Field | Meaning |
+|---|---|
+| `d` | date of the result, `YYYY-MM-DD` (the sender's local date) |
+| `m` | difficulty: `easy` (3 photos), `hard` (5), `pro` (1) |
+| `n` | optional nickname (already sanitized and filtered) |
+| `i` | optional friend ID, 10 characters of `0-9a-z` (see ../friend-leaderboard/SPEC.md) |
+| `r` | match per photo in tenths of a percent, integers 0..1000 (41.2% is `412`), in photo order |
+| `p` | number of photos that passed |
 
-- `base64url`: UTF-8 bytes of `json`, URL-safe alphabet (`-` `_`), no `=` padding.
-- `checksum`: FNV-1a 32-bit over the UTF-8 bytes of `"cs1:" + json`, as 8
-  lowercase hex digits. It only stops casual hand edits; it is not security.
-- Only full results can be shared: `r` has exactly the difficulty's photo count.
+Only full results can be shared: `r` has exactly the difficulty's photo count.
+
+### Link format (v2, compact)
+
+Bytes, in order:
+
+| Bytes | Content |
+|---|---|
+| 1 | format version, `2` |
+| 2 | day number, big-endian: days since 2024-01-01 (0..65535) |
+| 1 | flags: `mode << 6 \| p << 3 \| name << 1 \| id`. mode 0 easy, 1 hard, 2 pro. Bit 2 is reserved and must be 0 |
+| ceil(10 x count / 8) | scores, 10 bits each, most significant bit first, last byte zero-padded |
+| 7 | only if the id flag is set: the friend ID read as a base-36 number (`0-9a-z`), big-endian |
+| rest | only if the name flag is set: the nickname, UTF-8 (at least 1 byte) |
+| 3 | checksum, big-endian |
+
+- `checksum`: FNV-1a 32-bit over the UTF-8 bytes of `"cs2:"` followed by
+  all the bytes before the checksum; keep the low 24 bits. It only stops
+  casual hand edits; it is not security.
+- `base64url`: URL-safe alphabet (`-` `_`), no `=` padding.
+- An offensive nickname is left out (name flag 0); an invalid friend ID is
+  left out (id flag 0).
+
+### Link format (v1, JSON; decoded only)
+
+```
+<base64url(json)>.<checksum>
+{"v":1,"d":"2026-11-10","m":"hard","n":"Adam","i":"k3v9x0qz2m","r":[412,180,95,31,4],"p":2}
+```
+
+Keys in exactly this order, no spaces, `n` and `i` omitted when absent.
+`checksum` is FNV-1a 32-bit over the UTF-8 bytes of `"cs1:" + json`, as 8
+lowercase hex digits.
 
 ### Decoding
 
 Accept a full link or just the payload. Take the text after `/c/` if present,
-cut at the first `?`, `#` or `/`, split at the last `.`. Errors:
+cut at the first `?`, `#` or `/`. A payload with a `.` is v1 (split at the
+last `.`); without one it is v2. Errors:
 
 | Error | When |
 |---|---|
-| `format` | no `.`, bad base64url, bytes not UTF-8, not a JSON object |
-| `checksum` | checksum doesn't match the decoded JSON text (compare lowercase) |
-| `version` | `v` is not `1` |
-| `invalid` | bad date, unknown difficulty, wrong `r` length, `r` values not integers in 0..1000, `p` not an integer in 0..`r.length` |
+| `format` | empty; v2: bad base64url, not the canonical base64url spelling, fewer than 8 bytes; v1: nothing before the `.`, bad base64url, bytes not UTF-8, not a JSON object |
+| `checksum` | checksum doesn't match (v1: compare lowercase) |
+| `version` | v2: first byte is not `2`; v1: `v` is not `1` |
+| `invalid` | v2: mode 3, reserved bit set, too short for the flags, nonzero padding bits, a score over 1000, `p` over the photo count, ID value of 36^10 or more, leftover bytes without the name flag, name not UTF-8. v1: bad date, unknown difficulty, wrong `r` length, `r` values not integers in 0..1000, `p` not an integer in 0..`r.length` |
 
-Unknown extra keys are ignored. A valid link with a bad nickname is still
-valid: the nickname just becomes no-name ("A friend"). The decoded payload is
-re-formed as `<body>.<lowercase checksum>` and used as the challenge's ID.
+v1 ignores unknown keys. A valid link with a bad nickname is still valid: the
+nickname just becomes no-name ("A friend"). The challenge's ID (`payload`) is
+the v2 payload as received, or for v1 `<body>.<lowercase checksum>`.
+
+### Link preview
+
+`colorsnap.app/c/*` is served from `challenge.html`, a build-time copy of
+`index.html` with Open Graph tags for a "You've been challenged" card
+(`public/og-challenge.png`, 1200x630), so chat apps show a preview without
+running JavaScript. The rest of the site uses `public/og-image.png`.
 
 ## Nickname
 

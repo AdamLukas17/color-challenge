@@ -15,7 +15,7 @@
         ],
         "p": 2
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6IkFkYW0iLCJyIjpbNDEyLDE4MCw5NSwzMSw0XSwicCI6Mn0.886ea06f"
+      "payload": "AgQUUmcLQXwfAQBBZGFtelfH"
     },
     {
       "input": {
@@ -28,7 +28,7 @@
         ],
         "p": 3
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwiciI6WzgyMyw3NDEsNjY5XSwicCI6M30.fd9a8114"
+      "payload": "AgQUGM3uWnQz7IA"
     },
     {
       "input": {
@@ -40,7 +40,7 @@
         ],
         "p": 1
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0wMS0wMiIsIm0iOiJwcm8iLCJuIjoiSm9zw6kgTWFyw61hIiwiciI6WzEwMDBdLCJwIjoxfQ.1ca9b013"
+      "payload": "AgLcivoASm9zw6kgTWFyw61hTy2k"
     },
     {
       "input": {
@@ -54,7 +54,7 @@
         ],
         "p": 0
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMi0zMSIsIm0iOiJlYXN5IiwibiI6IkFuYSBPJ05laWwtU21pdGhfMiIsInIiOlswLDAsMF0sInAiOjB9.17ed3484"
+      "payload": "AgRHAgAAAABBbmEgTydOZWlsLVNtaXRoXzKqRi8"
     },
     {
       "input": {
@@ -66,7 +66,7 @@
         ],
         "p": 1
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJwcm8iLCJyIjpbNTddLCJwIjoxfQ.e1e5093d"
+      "payload": "AgQUiA5A28lP"
     },
     {
       "input": {
@@ -80,7 +80,7 @@
         ],
         "p": 2
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwibiI6Ilpvw6sgc2NyaXB0IiwiciI6WzUwMCwyMCw5OTldLCJwIjoyfQ.eebd7517"
+      "payload": "AgQUEn0BT5xab8OrIHNjcmlwdETu5g"
     },
     {
       "input": {
@@ -96,10 +96,491 @@
         ],
         "p": 0
       },
-      "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6ImFiY2RlZmdoaWprbG1ub3BxcnN0IiwiciI6WzEsMiwzLDQsNV0sInAiOjB9.e5682c37"
+      "payload": "AgQUQgBAIAwEAUBhYmNkZWZnaGlqa2xtbm9wcXJzdCF4bA"
+    },
+    {
+      "input": {
+        "d": "2026-11-10",
+        "m": "easy",
+        "n": "Sam",
+        "i": "k3v9x0qz2m",
+        "r": [
+          182,
+          96,
+          41
+        ],
+        "p": 2
+      },
+      "payload": "AgQUEy2GAKQHQUqQNqgOU2Ftvzs6"
+    },
+    {
+      "input": {
+        "d": "2024-01-01",
+        "m": "pro",
+        "i": "0000000000",
+        "r": [
+          0
+        ],
+        "p": 0
+      },
+      "payload": "AgAAgQAAAAAAAAAAAORLcg"
+    },
+    {
+      "input": {
+        "d": "2026-12-31",
+        "m": "easy",
+        "n": "Zoë",
+        "i": "zzzzzzzzzz",
+        "r": [
+          1000,
+          999,
+          512
+        ],
+        "p": 3
+      },
+      "payload": "AgRHG_o-eAAM_UG5D___Wm_DqxfvIA"
+    },
+    {
+      "input": {
+        "d": "2026-11-10",
+        "m": "easy",
+        "n": "Sam",
+        "i": "NOT-AN-ID",
+        "r": [
+          1,
+          2,
+          3
+        ],
+        "p": 1
+      },
+      "payload": "AgQUCgBAIAxTYW21vr4"
     }
   ],
   "decode": [
+    {
+      "input": "AgQUUmcLQXwfAQBBZGFtelfH",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "hard",
+          "n": "Adam",
+          "r": [
+            412,
+            180,
+            95,
+            31,
+            4
+          ],
+          "p": 2,
+          "payload": "AgQUUmcLQXwfAQBBZGFtelfH"
+        }
+      }
+    },
+    {
+      "input": "AgQUGM3uWnQz7IA",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": null,
+          "r": [
+            823,
+            741,
+            669
+          ],
+          "p": 3,
+          "payload": "AgQUGM3uWnQz7IA"
+        }
+      }
+    },
+    {
+      "input": "AgLcivoASm9zw6kgTWFyw61hTy2k",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-01-02",
+          "m": "pro",
+          "n": "José María",
+          "r": [
+            1000
+          ],
+          "p": 1,
+          "payload": "AgLcivoASm9zw6kgTWFyw61hTy2k"
+        }
+      }
+    },
+    {
+      "input": "AgRHAgAAAABBbmEgTydOZWlsLVNtaXRoXzKqRi8",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-12-31",
+          "m": "easy",
+          "n": "Ana O'Neil-Smith_2",
+          "r": [
+            0,
+            0,
+            0
+          ],
+          "p": 0,
+          "payload": "AgRHAgAAAABBbmEgTydOZWlsLVNtaXRoXzKqRi8"
+        }
+      }
+    },
+    {
+      "input": "AgQUiA5A28lP",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "pro",
+          "n": null,
+          "r": [
+            57
+          ],
+          "p": 1,
+          "payload": "AgQUiA5A28lP"
+        }
+      }
+    },
+    {
+      "input": "AgQUEn0BT5xab8OrIHNjcmlwdETu5g",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": "Zoë script",
+          "r": [
+            500,
+            20,
+            999
+          ],
+          "p": 2,
+          "payload": "AgQUEn0BT5xab8OrIHNjcmlwdETu5g"
+        }
+      }
+    },
+    {
+      "input": "AgQUQgBAIAwEAUBhYmNkZWZnaGlqa2xtbm9wcXJzdCF4bA",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "hard",
+          "n": "abcdefghijklmnopqrst",
+          "r": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "p": 0,
+          "payload": "AgQUQgBAIAwEAUBhYmNkZWZnaGlqa2xtbm9wcXJzdCF4bA"
+        }
+      }
+    },
+    {
+      "input": "AgQUEy2GAKQHQUqQNqgOU2Ftvzs6",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": "Sam",
+          "r": [
+            182,
+            96,
+            41
+          ],
+          "p": 2,
+          "payload": "AgQUEy2GAKQHQUqQNqgOU2Ftvzs6",
+          "i": "k3v9x0qz2m"
+        }
+      }
+    },
+    {
+      "input": "AgAAgQAAAAAAAAAAAORLcg",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2024-01-01",
+          "m": "pro",
+          "n": null,
+          "r": [
+            0
+          ],
+          "p": 0,
+          "payload": "AgAAgQAAAAAAAAAAAORLcg",
+          "i": "0000000000"
+        }
+      }
+    },
+    {
+      "input": "AgRHG_o-eAAM_UG5D___Wm_DqxfvIA",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-12-31",
+          "m": "easy",
+          "n": "Zoë",
+          "r": [
+            1000,
+            999,
+            512
+          ],
+          "p": 3,
+          "payload": "AgRHG_o-eAAM_UG5D___Wm_DqxfvIA",
+          "i": "zzzzzzzzzz"
+        }
+      }
+    },
+    {
+      "input": "AgQUCgBAIAxTYW21vr4",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": "Sam",
+          "r": [
+            1,
+            2,
+            3
+          ],
+          "p": 1,
+          "payload": "AgQUCgBAIAxTYW21vr4"
+        }
+      }
+    },
+    {
+      "input": "https://colorsnap.app/c/AgQUUmcLQXwfAQBBZGFtelfH",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "hard",
+          "n": "Adam",
+          "r": [
+            412,
+            180,
+            95,
+            31,
+            4
+          ],
+          "p": 2,
+          "payload": "AgQUUmcLQXwfAQBBZGFtelfH"
+        }
+      }
+    },
+    {
+      "input": "https://colorsnap.app/c/AgQUUmcLQXwfAQBBZGFtelfH?utm_source=x#top",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "hard",
+          "n": "Adam",
+          "r": [
+            412,
+            180,
+            95,
+            31,
+            4
+          ],
+          "p": 2,
+          "payload": "AgQUUmcLQXwfAQBBZGFtelfH"
+        }
+      }
+    },
+    {
+      "input": "colorsnap.app/c/AgQUUmcLQXwfAQBBZGFtelfH/",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "hard",
+          "n": "Adam",
+          "r": [
+            412,
+            180,
+            95,
+            31,
+            4
+          ],
+          "p": 2,
+          "payload": "AgQUUmcLQXwfAQBBZGFtelfH"
+        }
+      }
+    },
+    {
+      "input": "  AgQUUmcLQXwfAQBBZGFtelfH  ",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "hard",
+          "n": "Adam",
+          "r": [
+            412,
+            180,
+            95,
+            31,
+            4
+          ],
+          "p": 2,
+          "payload": "AgQUUmcLQXwfAQBBZGFtelfH"
+        }
+      }
+    },
+    {
+      "input": "AgQUUmcLQXwfAQBBZGFtelf",
+      "expected": {
+        "ok": false,
+        "error": "format"
+      }
+    },
+    {
+      "input": "AgQUUmcLQXwfAQBBZGFtelAH",
+      "expected": {
+        "ok": false,
+        "error": "checksum"
+      }
+    },
+    {
+      "input": "AwQUCABAIAzKN-w",
+      "expected": {
+        "ok": false,
+        "error": "version"
+      }
+    },
+    {
+      "input": "AgQUyABAIAw0xo0",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUDABAIAz6oQE",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUIABAIAzaUVU",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCP____B2pXg",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCABAIA0YmDo",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCABAIAwYmc0",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": null,
+          "r": [
+            1,
+            2,
+            3
+          ],
+          "p": 1,
+          "payload": "AgQUCABAIAwYmc0"
+        }
+      }
+    },
+    {
+      "input": "AgQUCABAIAxBubdk",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCQBAIAz_________w17J",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCQBAIAwAAABh-y4",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCgBAIAz__hN1Ig",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "AgQUCgBAIAxTYW0hGxRN",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": null,
+          "r": [
+            1,
+            2,
+            3
+          ],
+          "p": 1,
+          "payload": "AgQUCgBAIAxTYW0hGxRN"
+        }
+      }
+    },
+    {
+      "input": "AgQUCgBAIAwO_wc",
+      "expected": {
+        "ok": false,
+        "error": "invalid"
+      }
+    },
+    {
+      "input": "Av__CABAIAwm0pc",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2203-06-07",
+          "m": "easy",
+          "n": null,
+          "r": [
+            1,
+            2,
+            3
+          ],
+          "p": 1,
+          "payload": "Av__CABAIAwm0pc"
+        }
+      }
+    },
     {
       "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6IkFkYW0iLCJyIjpbNDEyLDE4MCw5NSwzMSw0XSwicCI6Mn0.886ea06f",
       "expected": {
@@ -117,112 +598,6 @@
           ],
           "p": 2,
           "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6IkFkYW0iLCJyIjpbNDEyLDE4MCw5NSwzMSw0XSwicCI6Mn0.886ea06f"
-        }
-      }
-    },
-    {
-      "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwiciI6WzgyMyw3NDEsNjY5XSwicCI6M30.fd9a8114",
-      "expected": {
-        "ok": true,
-        "challenge": {
-          "d": "2026-11-10",
-          "m": "easy",
-          "n": null,
-          "r": [
-            823,
-            741,
-            669
-          ],
-          "p": 3,
-          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwiciI6WzgyMyw3NDEsNjY5XSwicCI6M30.fd9a8114"
-        }
-      }
-    },
-    {
-      "input": "eyJ2IjoxLCJkIjoiMjAyNi0wMS0wMiIsIm0iOiJwcm8iLCJuIjoiSm9zw6kgTWFyw61hIiwiciI6WzEwMDBdLCJwIjoxfQ.1ca9b013",
-      "expected": {
-        "ok": true,
-        "challenge": {
-          "d": "2026-01-02",
-          "m": "pro",
-          "n": "José María",
-          "r": [
-            1000
-          ],
-          "p": 1,
-          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0wMS0wMiIsIm0iOiJwcm8iLCJuIjoiSm9zw6kgTWFyw61hIiwiciI6WzEwMDBdLCJwIjoxfQ.1ca9b013"
-        }
-      }
-    },
-    {
-      "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMi0zMSIsIm0iOiJlYXN5IiwibiI6IkFuYSBPJ05laWwtU21pdGhfMiIsInIiOlswLDAsMF0sInAiOjB9.17ed3484",
-      "expected": {
-        "ok": true,
-        "challenge": {
-          "d": "2026-12-31",
-          "m": "easy",
-          "n": "Ana O'Neil-Smith_2",
-          "r": [
-            0,
-            0,
-            0
-          ],
-          "p": 0,
-          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMi0zMSIsIm0iOiJlYXN5IiwibiI6IkFuYSBPJ05laWwtU21pdGhfMiIsInIiOlswLDAsMF0sInAiOjB9.17ed3484"
-        }
-      }
-    },
-    {
-      "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJwcm8iLCJyIjpbNTddLCJwIjoxfQ.e1e5093d",
-      "expected": {
-        "ok": true,
-        "challenge": {
-          "d": "2026-11-10",
-          "m": "pro",
-          "n": null,
-          "r": [
-            57
-          ],
-          "p": 1,
-          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJwcm8iLCJyIjpbNTddLCJwIjoxfQ.e1e5093d"
-        }
-      }
-    },
-    {
-      "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwibiI6Ilpvw6sgc2NyaXB0IiwiciI6WzUwMCwyMCw5OTldLCJwIjoyfQ.eebd7517",
-      "expected": {
-        "ok": true,
-        "challenge": {
-          "d": "2026-11-10",
-          "m": "easy",
-          "n": "Zoë script",
-          "r": [
-            500,
-            20,
-            999
-          ],
-          "p": 2,
-          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwibiI6Ilpvw6sgc2NyaXB0IiwiciI6WzUwMCwyMCw5OTldLCJwIjoyfQ.eebd7517"
-        }
-      }
-    },
-    {
-      "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6ImFiY2RlZmdoaWprbG1ub3BxcnN0IiwiciI6WzEsMiwzLDQsNV0sInAiOjB9.e5682c37",
-      "expected": {
-        "ok": true,
-        "challenge": {
-          "d": "2026-11-10",
-          "m": "hard",
-          "n": "abcdefghijklmnopqrst",
-          "r": [
-            1,
-            2,
-            3,
-            4,
-            5
-          ],
-          "p": 0,
-          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6ImFiY2RlZmdoaWprbG1ub3BxcnN0IiwiciI6WzEsMiwzLDQsNV0sInAiOjB9.e5682c37"
         }
       }
     },
@@ -317,7 +692,7 @@
       "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJoYXJkIiwibiI6IkFkYW0iLCJyIjpbNDEyLDE4MCw5NSwzMSw0XSwicCI6Mn0",
       "expected": {
         "ok": false,
-        "error": "format"
+        "error": "checksum"
       }
     },
     {
@@ -466,6 +841,25 @@
           ],
           "p": 1,
           "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwibiI6IkthaSIsInIiOlsxLDIsM10sInAiOjEsImV4dHJhIjp0cnVlfQ.e222bf2b"
+        }
+      }
+    },
+    {
+      "input": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwibiI6IkthaSIsImkiOiJhYmMxMjN4eXowIiwiciI6WzEsMiwzXSwicCI6MX0.f055f65f",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": "Kai",
+          "r": [
+            1,
+            2,
+            3
+          ],
+          "p": 1,
+          "payload": "eyJ2IjoxLCJkIjoiMjAyNi0xMS0xMCIsIm0iOiJlYXN5IiwibiI6IkthaSIsImkiOiJhYmMxMjN4eXowIiwiciI6WzEsMiwzXSwicCI6MX0.f055f65f",
+          "i": "abc123xyz0"
         }
       }
     },

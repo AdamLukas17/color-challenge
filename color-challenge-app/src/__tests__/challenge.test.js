@@ -5,7 +5,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { buildFixtures } from "./challengeFixtures.js";
 import {
-  encodeChallenge, decodeChallenge, challengeLink, resultFromSubmission, storeReceived,
+  encodeChallenge, encodeChallengeV1, decodeChallenge, challengeLink, resultFromSubmission, storeReceived,
   validateNickname, displayName, compareResults,
 } from "../challenge.js";
 import { parseImportJson, buildExportObject } from "../logic.js";
@@ -43,10 +43,21 @@ describe("challenge links", () => {
     expect(res.challenge).toMatchObject(result);
   });
 
-  it("encodes the documented example exactly", () => {
+  it("encodes the documented compact example exactly (SPEC Link format)", () => {
+    // 02 | 0414 (day 1044 = 2026-11-10) | 0x52 (hard, p=2, name) | 5 x 10-bit scores | "Adam" | checksum
+    const bytes = [...Buffer.from(encodeChallenge(result), "base64url")];
+    expect(bytes.slice(0, 4)).toEqual([0x02, 0x04, 0x14, 0x52]);
+    expect(bytes.slice(4, 11)).toEqual([0x67, 0x0b, 0x41, 0x7c, 0x1f, 0x01, 0x00]);
+    expect(Buffer.from(bytes.slice(11, 15)).toString("utf8")).toBe("Adam");
+    expect(bytes).toHaveLength(18);
+    expect(challengeLink(result)).toBe("https://colorsnap.app/c/AgQUUmcLQXwfAQBBZGFtelfH");
+  });
+
+  it("still opens 2.1 (v1, JSON) links", () => {
     const json = '{"v":1,"d":"2026-11-10","m":"hard","n":"Adam","r":[412,180,95,31,4],"p":2}';
-    const body = encodeChallenge(result).split(".")[0];
-    expect(Buffer.from(body, "base64url").toString("utf8")).toBe(json);
+    const v1 = encodeChallengeV1(result);
+    expect(Buffer.from(v1.split(".")[0], "base64url").toString("utf8")).toBe(json);
+    expect(decodeChallenge(`https://colorsnap.app/c/${v1}`).challenge).toMatchObject(result);
   });
 
   it("drops an offensive nickname when encoding", () => {
@@ -55,7 +66,10 @@ describe("challenge links", () => {
   });
 
   it("rejects an edited link", () => {
-    const [body, sum] = encodeChallenge(result).split(".");
+    const bytes = Buffer.from(encodeChallenge(result), "base64url");
+    bytes[3] = (bytes[3] & ~0x38) | (5 << 3); // claim 5 photos passed
+    expect(decodeChallenge(bytes.toString("base64url"))).toEqual({ ok: false, error: "checksum" });
+    const [body, sum] = encodeChallengeV1(result).split(".");
     const edited = Buffer.from(Buffer.from(body, "base64url").toString().replace('"p":2', '"p":5')).toString("base64url");
     expect(decodeChallenge(`${edited}.${sum}`)).toEqual({ ok: false, error: "checksum" });
   });

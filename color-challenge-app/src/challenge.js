@@ -146,11 +146,140 @@ export function canonicalJson({ d, m, n, i, r, p }) {
   return `{"v":1,"d":"${d}","m":"${m}",${name}${id}"r":[${r.join(",")}],"p":${p}}`;
 }
 
+/* ─── Compact link format (v2, SPEC "Link format") ─── */
+
+const MODES = ["easy", "hard", "pro"];
+const DAY_ZERO = Date.UTC(2024, 0, 1); // day 0 of the compact date field
+const ID_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
+const ID_LIMIT = 36 ** 10; // base-36 value of a 10-character friend ID is below this (< 2^53)
+
+function bytesToBase64Url(bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function base64UrlToBytes(s) {
+  if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) throw new Error("bad base64");
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+/** FNV-1a over raw bytes, prefixed with "cs2:"; the low 24 bits are the checksum. */
+function checksum24(bytes) {
+  let h = 0x811c9dc5;
+  for (const b of [...new TextEncoder().encode("cs2:"), ...bytes]) {
+    h ^= b;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h & 0xffffff;
+}
+
+const dayIndex = (d) => {
+  const [y, mo, da] = d.split("-").map(Number);
+  return Math.round((Date.UTC(y, mo - 1, da) - DAY_ZERO) / 86400000);
+};
+const dayString = (i) => new Date(DAY_ZERO + i * 86400000).toISOString().slice(0, 10);
+
+const idToNumber = (id) => [...id].reduce((v, c) => v * 36 + ID_CHARS.indexOf(c), 0);
+function numberToId(v) {
+  let id = "";
+  for (let k = 0; k < 10; k++) { id = ID_CHARS[v % 36] + id; v = Math.floor(v / 36); }
+  return id;
+}
+
 /**
- * Build the payload ("<base64url json>.<checksum>") for a result.
- * result: { d: "YYYY-MM-DD", m: "easy"|"hard"|"pro", n?: nickname, r: [tenths], p: passed }
+ * Build the compact payload for a result (SPEC "Link format", v2).
+ * result: { d: "YYYY-MM-DD", m: "easy"|"hard"|"pro", n?: nickname, i?: friend ID, r: [tenths], p: passed }
  */
 export function encodeChallenge(result) {
+  const clean = result.n ? sanitizeNickname(result.n) : "";
+  const name = clean && !isOffensive(clean) ? new TextEncoder().encode(clean) : new Uint8Array(0);
+  const hasId = isFriendId(result.i);
+  const day = dayIndex(result.d);
+  if (!(day >= 0 && day <= 0xffff)) throw new Error("date out of range");
+  const bytes = [2, day >> 8, day & 0xff, (MODES.indexOf(result.m) << 6) | (result.p << 3) | (name.length ? 2 : 0) | (hasId ? 1 : 0)];
+  // Photo scores: 10 bits each, most significant bit first, zero-padded to a byte.
+  let acc = 0, bits = 0;
+  for (const x of result.r) {
+    acc = (acc << 10) | x; bits += 10;
+    while (bits >= 8) { bits -= 8; bytes.push((acc >> bits) & 0xff); }
+    acc &= (1 << bits) - 1;
+  }
+  if (bits) bytes.push((acc << (8 - bits)) & 0xff);
+  if (hasId) {
+    let v = idToNumber(result.i);
+    const id = [];
+    for (let k = 0; k < 7; k++) { id.unshift(v % 256); v = Math.floor(v / 256); }
+    bytes.push(...id);
+  }
+  bytes.push(...name);
+  const sum = checksum24(bytes);
+  bytes.push(sum >> 16, (sum >> 8) & 0xff, sum & 0xff);
+  return bytesToBase64Url(bytes);
+}
+
+/** Decode a compact (v2) payload. Same result shape and error names as v1. */
+function decodeCompact(payload) {
+  let bytes;
+  try { bytes = base64UrlToBytes(payload); } catch { return { ok: false, error: "format" }; }
+  // Only the canonical spelling is accepted, so one result has one ID.
+  if (bytes.length < 8 || bytesToBase64Url(bytes) !== payload) return { ok: false, error: "format" };
+  const body = bytes.slice(0, -3);
+  const sum = (bytes[bytes.length - 3] << 16) | (bytes[bytes.length - 2] << 8) | bytes[bytes.length - 1];
+  if (checksum24(body) !== sum) return { ok: false, error: "checksum" };
+  if (body[0] !== 2) return { ok: false, error: "version" };
+  const flags = body[3];
+  const m = MODES[flags >> 6];
+  const p = (flags >> 3) & 7;
+  const hasName = (flags & 2) !== 0;
+  const hasId = (flags & 1) !== 0;
+  if (!m || (flags & 4)) return { ok: false, error: "invalid" };
+  const count = DIFFICULTY[m].photos;
+  const rBytes = Math.ceil((count * 10) / 8);
+  let at = 4 + rBytes;
+  if (body.length < at + (hasId ? 7 : 0) + (hasName ? 1 : 0)) return { ok: false, error: "invalid" };
+  const r = [];
+  let acc = 0, bits = 0, k = 4;
+  while (r.length < count) {
+    while (bits < 10) { acc = (acc << 8) | body[k++]; bits += 8; }
+    bits -= 10;
+    r.push((acc >> bits) & 0x3ff);
+    acc &= (1 << bits) - 1;
+  }
+  if (acc !== 0) return { ok: false, error: "invalid" }; // padding bits must be zero
+  if (r.some((x) => x > 1000) || p > count) return { ok: false, error: "invalid" };
+  let i;
+  if (hasId) {
+    let v = 0;
+    for (let j = 0; j < 7; j++) v = v * 256 + body[at + j];
+    if (v >= ID_LIMIT) return { ok: false, error: "invalid" };
+    i = numberToId(v);
+    at += 7;
+  }
+  let name = null;
+  const rest = body.slice(at);
+  if (hasName) {
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(rest); } catch { return { ok: false, error: "invalid" }; }
+    const shown = displayName(text);
+    name = shown === DEFAULT_FRIEND_NAME ? null : shown;
+  } else if (rest.length) {
+    return { ok: false, error: "invalid" };
+  }
+  const challenge = { d: dayString((body[1] << 8) | body[2]), m, n: name, r, p, payload };
+  if (i) challenge.i = i;
+  return { ok: true, challenge };
+}
+
+/** Compact payload for arbitrary body bytes, with a valid checksum (builds malformed test fixtures). */
+export function encodeRawCompact(body) {
+  const sum = checksum24(body);
+  return bytesToBase64Url([...body, sum >> 16, (sum >> 8) & 0xff, sum & 0xff]);
+}
+
+/** The 2.1 payload format, `<base64url json>.<checksum>`: still decoded, no longer produced. */
+export function encodeChallengeV1(result) {
   const n = result.n ? sanitizeNickname(result.n) : "";
   const json = canonicalJson({ ...result, n: n && !isOffensive(n) ? n : "" });
   return `${base64UrlEncode(json)}.${checksum(json)}`;
@@ -175,7 +304,9 @@ export function decodeChallenge(input) {
   if (at >= 0) payload = payload.slice(at + 3);
   payload = payload.split(/[?#/]/)[0];
   const dot = payload.lastIndexOf(".");
-  if (dot <= 0) return { ok: false, error: "format" };
+  // No dot: the compact v2 format. A dot: the 2.1 JSON format.
+  if (dot < 0) return payload ? decodeCompact(payload) : { ok: false, error: "format" };
+  if (dot === 0) return { ok: false, error: "format" };
   const body = payload.slice(0, dot);
   const sum = payload.slice(dot + 1);
   let json;

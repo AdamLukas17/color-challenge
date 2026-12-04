@@ -41,11 +41,13 @@ Share links `https://colorsnap.app/c/<payload>`; no server. Spec, shared fixture
 - **`src/challenge.js`** is the reference implementation: link encode/decode, nickname sanitize + LDNOOBW filter, `compareResults`, `challengeState`, `storeReceived`. Changing it means regenerating fixtures (`npm run fixtures:challenges`) and updating Android `FriendChallenge.kt` and iOS `FriendChallenge.swift`.
 - `src/badwords-en.txt` and `src/substring-words.txt` are copies of the shared files (a test keeps them identical).
 - UI in `Game.jsx`: Nickname card in Settings, "Challenge a friend" on Results, `FriendsCard` under the Challenge screen, `ChallengeModal` (play / head-to-head / expired, store buttons when opened from a link). `App.jsx` routes `/c/*` to the game, which decodes the link, stores it in `data.received`, and moves to `/play`.
+- Link format (2.2): `encodeChallenge` writes the compact binary v2 payload (about 52 characters with nickname and ID); `decodeChallenge` still reads 2.1 JSON (v1) links (`encodeChallengeV1` exists for tests). Layout in the shared SPEC "Link format".
+- Link preview: `vite.config.js` (`challengePage` plugin) writes `dist/challenge.html`, a copy of index.html with the block between `og:start`/`og:end` replaced by challenge tags; `vercel.json` serves `/c/*` from it. Images: `public/og-image.png` (site) and `public/og-challenge.png` (1200x630).
 - App links: `public/.well-known/apple-app-site-association` and `assetlinks.json`; `vercel.json` serves them as JSON and keeps them out of the SPA rewrite.
 
 ### Friend leaderboard (2.2)
 Spec and shared fixtures: `../shared/friend-leaderboard/` (`npm run fixtures:leaderboard`). `src/leaderboard.js` is the reference (`buildLeaderboard`, `groupFriends`, `removeFriend`, `newFriendId`); Android `FriendLeaderboard.kt` and iOS `FriendLeaderboard.swift` must match.
-- Links carry an optional friend ID `i` (`challenge.js`, `canonicalJson` order v,d,m,n?,i?,r,p). The browser's ID is `data.friendId`, created the first time it shares; exported as `colorSnap.friendId`.
+- Links carry an optional friend ID `i` (7 bytes in the compact format). The browser's ID is `data.friendId`, created the first time it shares; exported as `colorSnap.friendId`.
 - Received links are stored newest-received first via `storeReceived()` (keeps every game, drops unplayed links older than 30 days, cap 10,000). Lists sort by date themselves.
 - UI in `Game.jsx`: `FriendsLeaderboardCard` on the Streak screen, `LeaderboardView` and `FriendHistoryView` (Remove) as overlays (`friendView` state), "Reset friend ID" in the Nickname card.
 
