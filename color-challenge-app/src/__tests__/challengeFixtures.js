@@ -4,7 +4,7 @@
  * challenge.test.js checks the web code still matches the committed file.
  */
 import {
-  encodeChallenge, decodeChallenge, encodeRawJson, sanitizeNickname, validateNickname,
+  encodeChallenge, encodeChallengeV1, encodeRawCompact, decodeChallenge, encodeRawJson, sanitizeNickname, validateNickname,
   isOffensive, displayName, compareResults, challengeState, averageMatch,
 } from "../challenge.js";
 
@@ -19,16 +19,50 @@ export function buildFixtures() {
     { d: "2026-11-10", m: "pro", n: "B1tch", r: [57], p: 1 },
     { d: "2026-11-10", m: "easy", n: "Zoë <script>", r: [500, 20, 999], p: 2 },
     { d: "2026-11-10", m: "hard", n: "abcdefghijklmnopqrstuvwxyz", r: [1, 2, 3, 4, 5], p: 0 },
+    { d: "2026-11-10", m: "easy", n: "Sam", i: "k3v9x0qz2m", r: [182, 96, 41], p: 2 },
+    { d: "2024-01-01", m: "pro", i: "0000000000", r: [0], p: 0 },
+    { d: "2026-12-31", m: "easy", n: "Zoë", i: "zzzzzzzzzz", r: [1000, 999, 512], p: 3 },
+    { d: "2026-11-10", m: "easy", n: "Sam", i: "NOT-AN-ID", r: [1, 2, 3], p: 1 },
   ];
   const encode = encodeInputs.map((input) => ({ input, payload: encodeChallenge(input) }));
 
+  // Compact (v2) links, as every platform now produces them.
   const good = encode[0].payload;
-  const [body, sum] = good.split(".");
+  // A 2.1 (v1, JSON) link: still opens everywhere.
+  const legacy = encodeChallengeV1({ d: "2026-11-10", m: "hard", n: "Adam", r: [412, 180, 95, 31, 4], p: 2 });
+  const [body, sum] = legacy.split(".");
+  // Compact body bytes for malformed cases: version 2, day 1044 (2026-11-10), Easy, p=1, r=[1,2,3].
+  const easyR = [0x00, 0x40, 0x20, 0x0c]; // 10-bit 1, 2, 3, then 2 zero padding bits
+  const head = (flags) => [2, 0x04, 0x14, flags];
+  const EASY_P1 = (0 << 6) | (1 << 3);
   const decodeInputs = [
     ...encode.map((e) => e.payload),
     `https://colorsnap.app/c/${good}`,
     `https://colorsnap.app/c/${good}?utm_source=x#top`,
     `colorsnap.app/c/${good}/`,
+    `  ${good}  `,
+    good.slice(0, -1),
+    good.slice(0, -2) + (good.slice(-2, -1) === "A" ? "B" : "A") + good.slice(-1),
+    encodeRawCompact([3, 0x04, 0x14, EASY_P1, ...easyR]),
+    encodeRawCompact(head((3 << 6) | (1 << 3)).concat(easyR)),
+    encodeRawCompact(head(EASY_P1 | 4).concat(easyR)),
+    encodeRawCompact(head((0 << 6) | (4 << 3)).concat(easyR)),
+    encodeRawCompact(head(EASY_P1).concat([0xff, 0xff, 0xff, 0xf0])),
+    encodeRawCompact(head(EASY_P1).concat([0x00, 0x40, 0x20, 0x0c | 0x01])),
+    encodeRawCompact(head(EASY_P1).concat(easyR)),
+    encodeRawCompact(head(EASY_P1).concat(easyR, [0x41])),
+    encodeRawCompact(head(EASY_P1 | 1).concat(easyR, [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff])),
+    encodeRawCompact(head(EASY_P1 | 1).concat(easyR, [0, 0, 0])),
+    encodeRawCompact(head(EASY_P1 | 2).concat(easyR, [0xff, 0xfe])),
+    encodeRawCompact(head(EASY_P1 | 2).concat(easyR, [...new TextEncoder().encode("Sam!")])),
+    // A leading byte order mark is kept (not stripped), so "\uFEFFSam" is not a clean name.
+    encodeRawCompact(head(EASY_P1 | 2).concat(easyR, [0xef, 0xbb, 0xbf, ...new TextEncoder().encode("Sam")])),
+    encodeRawCompact(head(EASY_P1 | 2).concat(easyR)),
+    encodeRawCompact([2, 0xff, 0xff, EASY_P1, ...easyR]),
+    legacy,
+    `https://colorsnap.app/c/${legacy}`,
+    `https://colorsnap.app/c/${legacy}?utm_source=x#top`,
+    `colorsnap.app/c/${legacy}/`,
     `${body}.${sum.toUpperCase()}`,
     `${body}.00000000`,
     body,
@@ -47,6 +81,7 @@ export function buildFixtures() {
     raw({ v: 1, d: "2026-11-10", m: "easy", n: "Sam!", r: [1, 2, 3], p: 1 }),
     raw({ v: 1, d: "2026-11-10", m: "easy", n: 7, r: [1, 2, 3], p: 1 }),
     raw({ v: 1, d: "2026-11-10", m: "easy", n: "Kai", r: [1, 2, 3], p: 1, extra: true }),
+    raw({ v: 1, d: "2026-11-10", m: "easy", n: "Kai", i: "abc123xyz0", r: [1, 2, 3], p: 1 }),
     encodeRawJson("[1,2,3]"),
     encodeRawJson("{not json"),
   ];

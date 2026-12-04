@@ -73,20 +73,18 @@ unless they transfer data between them.
 
 ## Link change
 
-Challenge links gain one optional key, `i`, right after `n` (or after `m` when
-there's no nickname):
+Challenge links gain an optional friend ID `i`. Since 2.2 links use the
+compact v2 format (../friend-challenges/SPEC.md, "Link format"), where the ID
+is 7 bytes behind the id flag. v1 (JSON) links carry it as a key right after
+`n` (or after `m` when there's no nickname):
 
 ```
 {"v":1,"d":"2026-11-16","m":"easy","n":"Sam","i":"k3v9x0qz2m","r":[182,96,41],"p":2}
 ```
 
-- `v` stays `1`. The 2.1 decoders ignore unknown keys and check the checksum
-  against the received JSON text, so 2.1 apps and the current website accept
-  the new links unchanged (they just don't use `i`).
 - `i` must be exactly 10 characters of `0-9a-z`; any other value is dropped
   (the link stays valid, just without an ID).
-- Canonical order: `v, d, m, n?, i?, r, p`. Fixtures cover links with and
-  without `n` and `i`.
+- Fixtures cover links with and without `n` and `i`, in both formats.
 
 ## Building the leaderboard
 
