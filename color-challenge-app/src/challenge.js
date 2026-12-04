@@ -261,7 +261,7 @@ function decodeCompact(payload) {
   const rest = body.slice(at);
   if (hasName) {
     let text;
-    try { text = new TextDecoder("utf-8", { fatal: true }).decode(rest); } catch { return { ok: false, error: "invalid" }; }
+    try { text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(rest); } catch { return { ok: false, error: "invalid" }; }
     const shown = displayName(text);
     name = shown === DEFAULT_FRIEND_NAME ? null : shown;
   } else if (rest.length) {

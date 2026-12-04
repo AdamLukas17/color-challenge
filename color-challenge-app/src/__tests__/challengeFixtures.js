@@ -55,6 +55,8 @@ export function buildFixtures() {
     encodeRawCompact(head(EASY_P1 | 1).concat(easyR, [0, 0, 0])),
     encodeRawCompact(head(EASY_P1 | 2).concat(easyR, [0xff, 0xfe])),
     encodeRawCompact(head(EASY_P1 | 2).concat(easyR, [...new TextEncoder().encode("Sam!")])),
+    // A leading byte order mark is kept (not stripped), so "\uFEFFSam" is not a clean name.
+    encodeRawCompact(head(EASY_P1 | 2).concat(easyR, [0xef, 0xbb, 0xbf, ...new TextEncoder().encode("Sam")])),
     encodeRawCompact(head(EASY_P1 | 2).concat(easyR)),
     encodeRawCompact([2, 0xff, 0xff, EASY_P1, ...easyR]),
     legacy,

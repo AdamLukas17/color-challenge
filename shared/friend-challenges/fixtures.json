@@ -557,6 +557,24 @@
       }
     },
     {
+      "input": "AgQUCgBAIAzvu79TYW3pd-E",
+      "expected": {
+        "ok": true,
+        "challenge": {
+          "d": "2026-11-10",
+          "m": "easy",
+          "n": null,
+          "r": [
+            1,
+            2,
+            3
+          ],
+          "p": 1,
+          "payload": "AgQUCgBAIAzvu79TYW3pd-E"
+        }
+      }
+    },
+    {
       "input": "AgQUCgBAIAwO_wc",
       "expected": {
         "ok": false,
